@@ -4,6 +4,7 @@
   "description": "**Nominata FAAMA** é uma aplicação web desenvolvida para coleta de dados de estudantes de teologia, armazenamento, tratamento e apresentação em formato de nominata anual tradicional.",
   "main": "index.js",
   "scripts": {
+    "postinstall": "cd backend && npm install",
     "build":"cd backend && npm run build",
     "start": "cd backend && npm run start"
   },
