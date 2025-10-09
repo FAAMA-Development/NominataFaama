@@ -8,13 +8,21 @@ import {
 } from '../notifications/types/types'
 import * as Nodemailer from 'nodemailer'
 import { InvitesModel } from 'src/modules/invites/model/invites.model'
+import { config } from 'dotenv';
+
+config();
 
 @Injectable()
 export class SendEmailService {
+  email: string | undefined | null
+  password: string | undefined | null
+
   constructor(
     private notificationsModel: NotificationsModel,
     private InvitesModel: InvitesModel
   ) {
+    this.email = process.env.EMAIL
+    this.password = process.env.EMAIL_PASS
     this.sendNotifications.start
     this.removeNotifications.start
     this.recuseInvites.start
@@ -85,13 +93,13 @@ export class SendEmailService {
       })
 
       await this.notificationsModel.setSent(toSentNotifications)
-    } catch (error) {}
+    } catch (error) { }
   })
 
   removeNotifications = cron.schedule('0 0 15 * * *', async () => {
     try {
       await this.notificationsModel.deleteNotification()
-    } catch (error) {}
+    } catch (error) { }
   })
 
   recuseInvites = cron.schedule('0 0 4 * * *', async () => {
@@ -103,16 +111,19 @@ export class SendEmailService {
   })
 
   sendEmail(userEmail: string, emailText: string) {
+    if (!this.email || !this.password) {
+      return
+    }
     try {
       const transporter = Nodemailer.createTransport({
         service: 'gmail',
         auth: {
-          user: 'nominata@faama.edu.br',
-          pass: 'mzmoqfnurluqtxtv'
+          user: this.email,
+          pass: this.password
         }
       })
       const mailOptions = {
-        from: 'Nominata FAAMA <nominata@faama.edu.br>',
+        from: `Nominata FAAMA <${this.email}>`,
         to: userEmail,
         subject: 'Notificações Nomianta',
         text: `Notificações`,
